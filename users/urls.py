@@ -5,7 +5,10 @@ from django.contrib.auth.views import (
 )
 from django.urls import path, reverse_lazy
 from .forms import UserPasswordResetForm, UserSetPasswordForm
-from .views import UserLoginView, UserLogoutView, RegisterView, email_verification
+from .views import (
+    UserLoginView, UserLogoutView, RegisterView, email_verification,
+    UserListView, toggle_user_active,
+)
 
 app_name = 'users'
 
@@ -14,6 +17,10 @@ urlpatterns = [
     path('logout/', UserLogoutView.as_view(), name='logout'),
     path('register/', RegisterView.as_view(), name='register'),
     path('email-confirm/<str:token>/', email_verification, name='email_confirm'),
+
+    # Управление пользователями для менеджера
+    path('list/', UserListView.as_view(), name='user_list'),
+    path('toggle-active/<int:pk>/', toggle_user_active, name='toggle_user_active'),
 
     # Восстановление пароля
     path('password-reset/', PasswordResetView.as_view(

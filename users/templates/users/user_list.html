@@ -1,10 +1,49 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
-</head>
-<body>
-$END$
-</body>
-</html>
+<!-- users/templates/users/user_list.html -->
+{% extends 'mailing/base.html' %}
+
+{% block title %}Пользователи сервиса{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Пользователи сервиса</h2>
+<table class="table table-bordered bg-white">
+    <thead class="table-dark">
+        <tr>
+            <th>Email</th>
+            <th>Телефон</th>
+            <th>Страна</th>
+            <th>Статус</th>
+            <th>Действие</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in users_list %}
+        <tr>
+            <td>{{ item.email }}</td>
+            <td>{{ item.phone|default:"—" }}</td>
+            <td>{{ item.country|default:"—" }}</td>
+            <td>
+                {% if item.is_active %}
+                    <span class="badge bg-success">Активен</span>
+                {% else %}
+                    <span class="badge bg-danger">Заблокирован</span>
+                {% endif %}
+            </td>
+            <td>
+                {% if perms.users.can_block_users and not item.is_superuser and item != user %}
+                    <form method="post" action="{% url 'users:toggle_user_active' item.pk %}" class="d-inline">
+                        {% csrf_token %}
+                        {% if item.is_active %}
+                            <button type="submit" class="btn btn-warning btn-sm">Заблокировать</button>
+                        {% else %}
+                            <button type="submit" class="btn btn-success btn-sm">Разблокировать</button>
+                        {% endif %}
+                    </form>
+                {% else %}
+                    <span class="text-muted small">Недоступно</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
