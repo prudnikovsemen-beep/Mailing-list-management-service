@@ -4,7 +4,7 @@
 
 from django import forms
 from django.utils import timezone
-from .models import Mailing
+from .models import Mailing, Message, Client
 
 
 class MailingForm(forms.ModelForm):
@@ -25,9 +25,14 @@ class MailingForm(forms.ModelForm):
         }
 
     def __init__(self, *args, **kwargs):
+        user = kwargs.pop('user', None)
         super().__init__(*args, **kwargs)
         self.fields['start_time'].input_formats = ['%Y-%m-%dT%H:%M']
         self.fields['end_time'].input_formats = ['%Y-%m-%dT%H:%M']
+
+        if user is not None:
+            self.fields['message'].queryset = Message.objects.filter(owner=user)
+            self.fields['recipients'].queryset = Client.objects.filter(owner=user)
 
     def clean(self):
         cleaned_data = super().clean()

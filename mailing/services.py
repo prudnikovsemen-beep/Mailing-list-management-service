@@ -10,8 +10,11 @@ from .models import MailingAttempt
 
 def send_mailing(mailing):
     mailing.update_status()
-    now = timezone.now()
 
+    if not mailing.is_active:
+        return False, 'Рассылка отключена менеджером и не может быть запущена.'
+
+    now = timezone.now()
     if not (mailing.start_time <= now <= mailing.end_time):
         return False, 'Невозможно запустить рассылку: текущее время вне диапазона отправки.'
 
@@ -25,8 +28,8 @@ def send_mailing(mailing):
     for recipient in recipients:
         try:
             send_mail(
-                subject=mailing.message.subject,  # проверь название поля темы в Message
-                message=mailing.message.body,     # проверь название поля текста в Message
+                subject=mailing.message.subject,
+                message=mailing.message.body,
                 from_email=settings.DEFAULT_FROM_EMAIL,
                 recipient_list=[recipient.email],
                 fail_silently=False,

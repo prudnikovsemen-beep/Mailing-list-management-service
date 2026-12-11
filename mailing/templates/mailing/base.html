@@ -18,6 +18,9 @@
                 <a class="nav-link" href="{% url 'mailing:client_list' %}">Клиенты</a>
                 <a class="nav-link" href="{% url 'mailing:message_list' %}">Сообщения</a>
                 <a class="nav-link" href="{% url 'mailing:mailing_list' %}">Рассылки</a>
+                {% if perms.users.can_view_users %}
+                    <a class="nav-link" href="{% url 'users:user_list' %}">Пользователи</a>
+                {% endif %}
             {% endif %}
         </div>
         <div class="navbar-nav">
@@ -52,4 +55,3 @@
 <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
 </body>
 </html>
-

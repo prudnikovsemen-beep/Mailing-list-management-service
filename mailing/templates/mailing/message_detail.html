@@ -1,3 +1,4 @@
+<!-- mailing/templates/mailing/message_detail.html -->
 {% extends 'mailing/base.html' %}
 
 {% block title %}{{ object.subject }}{% endblock %}
@@ -9,14 +10,16 @@
         <a href="{% url 'mailing:message_list' %}" class="btn btn-sm btn-outline-secondary">← Назад к списку</a>
     </div>
     <div class="card-body">
+        <p><strong>Владелец:</strong> {{ object.owner.email|default:"Не указан" }}</p>
         <h5>{{ object.subject }}</h5>
         <hr>
         <p style="white-space: pre-line;">{{ object.body }}</p>
     </div>
+    {% if object.owner == user %}
     <div class="card-footer">
         <a href="{% url 'mailing:message_update' object.pk %}" class="btn btn-primary">Редактировать</a>
         <a href="{% url 'mailing:message_delete' object.pk %}" class="btn btn-danger">Удалить</a>
     </div>
+    {% endif %}
 </div>
 {% endblock %}
-
