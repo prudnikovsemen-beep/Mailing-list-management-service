@@ -25,6 +25,7 @@ def send_mailing(mailing):
 
     success_count = 0
     error_count = 0
+    attempts = []
 
     for recipient in recipients:
         try:
@@ -35,19 +36,26 @@ def send_mailing(mailing):
                 recipient_list=[recipient.email],
                 fail_silently=False,
             )
-            MailingAttempt.objects.create(
-                mailing=mailing,
-                status=MailingAttempt.STATUS_SUCCESS,
-                server_response=f'Письмо успешно отправлено на {recipient.email}',
+            attempts.append(
+                MailingAttempt(
+                    mailing=mailing,
+                    status=MailingAttempt.STATUS_SUCCESS,
+                    server_response=f'Письмо успешно отправлено на {recipient.email}',
+                )
             )
             success_count += 1
         except Exception as e:
-            MailingAttempt.objects.create(
-                mailing=mailing,
-                status=MailingAttempt.STATUS_FAILED,
-                server_response=str(e),
+            attempts.append(
+                MailingAttempt(
+                    mailing=mailing,
+                    status=MailingAttempt.STATUS_FAILED,
+                    server_response=str(e),
+                )
             )
             error_count += 1
+
+    if attempts:
+        MailingAttempt.objects.bulk_create(attempts)
 
     return True, f'Рассылка выполнена. Успешно: {success_count}, с ошибкой: {error_count}.'
 
