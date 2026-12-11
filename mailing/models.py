@@ -1,4 +1,5 @@
 # mailing/models.py
+from django.conf import settings
 from django.db import models
 from django.utils import timezone
 
@@ -8,6 +9,13 @@ class Client(models.Model):
     email = models.EmailField(unique=True, verbose_name='Email')
     full_name = models.CharField(max_length=255, verbose_name='Ф. И. О.')
     comment = models.TextField(blank=True, null=True, verbose_name='Комментарий')
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        verbose_name='Владелец',
+        blank=True,
+        null=True,
+    )
 
     def __str__(self):
         return f'{self.full_name} ({self.email})'
@@ -22,6 +30,13 @@ class Message(models.Model):
     """Модель сообщения для рассылки."""
     subject = models.CharField(max_length=255, verbose_name='Тема письма')
     body = models.TextField(verbose_name='Тело письма')
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        verbose_name='Владелец',
+        blank=True,
+        null=True,
+    )
 
     def __str__(self):
         return self.subject
@@ -30,8 +45,6 @@ class Message(models.Model):
         verbose_name = 'Сообщение'
         verbose_name_plural = 'Сообщения'
 
-"""Добавил модель Mailing с динамическим расчётом статуса update_status() и модель MailingAttempt для фиксации результатов отправки. 
-(Если модель клиента у тебя называется Recipient, а не Client, просто поправь имя в ManyToManyField)."""
 
 class Mailing(models.Model):
     STATUS_CREATED = 'Создана'
@@ -52,6 +65,7 @@ class Mailing(models.Model):
         default=STATUS_CREATED,
         verbose_name='Статус',
     )
+    is_active = models.BooleanField(default=True, verbose_name='Активна')
     message = models.ForeignKey(
         'Message',
         on_delete=models.CASCADE,
@@ -59,12 +73,25 @@ class Mailing(models.Model):
         verbose_name='Сообщение',
     )
     recipients = models.ManyToManyField(
-        'Client',  # замени на 'Recipient', если модель получателя называется так
+        'Client',
         related_name='mailings',
         verbose_name='Получатели',
     )
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        verbose_name='Владелец',
+        blank=True,
+        null=True,
+    )
 
     def update_status(self):
+        if not self.is_active:
+            if self.status != self.STATUS_COMPLETED:
+                self.status = self.STATUS_COMPLETED
+                self.save(update_fields=['status'])
+            return
+
         now = timezone.now()
         if now < self.start_time:
             new_status = self.STATUS_CREATED
@@ -84,6 +111,9 @@ class Mailing(models.Model):
         verbose_name = 'Рассылка'
         verbose_name_plural = 'Рассылки'
         ordering = ['-start_time']
+        permissions = [
+            ('can_disable_mailing', 'Может отключать рассылки'),
+        ]
 
 
 class MailingAttempt(models.Model):
