@@ -1,12 +1,11 @@
 # config/settings.py
 import os
 from pathlib import Path
-from dotenv import load_dotenv  # для загрузки паролей из файла .env (pip install python-dotenv)
+from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / '.env')
 
-# Секретный ключ лучше брать из .env, но для разработки оставлен запасной вариант
 SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-vbo=9e-#54cj1!-y8ru52-2k(nrk+)@hl*(&#30c(msaxj94ux')
 
 DEBUG = True
@@ -22,7 +21,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     # Ваши приложения:
     'mailing',
-    # 'users',  # раскомментируете, когда добавите приложение для пользователей
+    'users',
 ]
 
 MIDDLEWARE = [
@@ -68,38 +67,27 @@ AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator'},
 ]
 
-# Internationalization (у вас уже настроено верно)
 LANGUAGE_CODE = 'ru-ru'
 TIME_ZONE = 'Europe/Moscow'
 USE_I18N = True
 USE_TZ = True
 
-# Static files
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [
     BASE_DIR / 'static',
 ]
 
-# Почта для Django 6.1+ (сейчас вывод в консоль, позже можно переключить на SMTP)
+# Почта для Django 6.1+
 MAILERS = {
     'default': {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-        # Когда подключите реальную почту (например, Яндекс или Mail.ru), замените на:
-        # 'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
-        # 'OPTIONS': {
-        #     'host': 'smtp.yandex.ru',
-        #     'port': 465,
-        #     'use_ssl': True,
-        #     'username': os.getenv('EMAIL_HOST_USER'),
-        #     'password': os.getenv('EMAIL_HOST_PASSWORD'),
-        # },
     },
 }
 
-DEFAULT_FROM_EMAIL = os.getenv('EMAIL_HOST_USER', 'webmaster@localhost')
+DEFAULT_FROM_EMAIL = os.getenv('EMAIL_HOST_USER', 'noreply@mailservice.ru')
 
-# Настройки авторизации (понадобятся при добавлении входа/регистрации)
-# AUTH_USER_MODEL = 'users.User'
-# LOGIN_URL = 'users:login'
-# LOGIN_REDIRECT_URL = 'mailing:home'
-# LOGOUT_REDIRECT_URL = 'mailing:home'
+# Настройки авторизации
+AUTH_USER_MODEL = 'users.User'
+LOGIN_REDIRECT_URL = 'mailing:home'
+LOGOUT_REDIRECT_URL = 'mailing:home'
+LOGIN_URL = 'users:login'
