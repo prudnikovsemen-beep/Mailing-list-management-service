@@ -1,0 +1,45 @@
+<!-- mailing\templates\mailing\home.html -->
+{% extends 'mailing/base.html' %}
+
+{% block title %}Главная — Сервис рассылок{% endblock %}
+
+{% block content %}
+<div class="p-4 mb-4 bg-white rounded-3 border">
+    <h1 class="display-6 fw-bold">Сервис управления рассылками</h1>
+    <p class="col-md-8 fs-5 text-muted">
+        Добро пожаловать! Здесь отображается актуальная статистика по вашим рассылкам и базе получателей.
+    </p>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card text-center h-100 border-primary">
+            <div class="card-body">
+                <h5 class="card-title text-muted">Всего рассылок</h5>
+                <p class="display-4 fw-bold text-primary my-3">{{ total_mailings }}</p>
+                <a href="{% url 'mailing:mailing_list' %}" class="btn btn-outline-primary btn-sm">Перейти к рассылкам</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card text-center h-100 border-success">
+            <div class="card-body">
+                <h5 class="card-title text-muted">Активных рассылок</h5>
+                <p class="display-4 fw-bold text-success my-3">{{ active_mailings }}</p>
+                <span class="text-muted small">Статус «Запущена» прямо сейчас</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card text-center h-100 border-dark">
+            <div class="card-body">
+                <h5 class="card-title text-muted">Уникальных получателей</h5>
+                <p class="display-4 fw-bold text-dark my-3">{{ unique_clients }}</p>
+                <a href="{% url 'mailing:client_list' %}" class="btn btn-outline-dark btn-sm">База клиентов</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

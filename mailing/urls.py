@@ -1,7 +1,7 @@
 # mailing/urls.py
 from django.urls import path
-from django.views.generic import RedirectView
 from mailing.views import (
+    HomeView,
     ClientListView, ClientDetailView, ClientCreateView, ClientUpdateView, ClientDeleteView,
     MessageListView, MessageDetailView, MessageCreateView, MessageUpdateView, MessageDeleteView,
     MailingListView, MailingDetailView, MailingCreateView, MailingUpdateView, MailingDeleteView,
@@ -11,8 +11,8 @@ from mailing.views import (
 app_name = 'mailing'
 
 urlpatterns = [
-    # Временный редирект с главной страницы на список клиентов
-    path('', RedirectView.as_view(pattern_name='mailing:client_list'), name='home'),
+    # Главная страница
+    path('', HomeView.as_view(), name='home'),
 
     # Клиенты
     path('clients/', ClientListView.as_view(), name='client_list'),

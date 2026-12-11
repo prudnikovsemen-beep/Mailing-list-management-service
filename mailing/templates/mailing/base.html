@@ -12,7 +12,7 @@
 
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
     <div class="container">
-        <a class="navbar-brand" href="{% url 'mailing:client_list' %}">MailService</a>
+        <a class="navbar-brand" href="{% url 'mailing:home' %}">MailService</a>  <!-- В base.html поправь ссылку у логотипа MailService, чтобы он вёл на главную страницу (mailing:home), а не на список клиентов: -->
         <div class="navbar-nav">
             <a class="nav-link" href="{% url 'mailing:client_list' %}">Клиенты</a>
             <a class="nav-link" href="{% url 'mailing:message_list' %}">Сообщения</a>

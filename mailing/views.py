@@ -2,11 +2,43 @@
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
-from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
+from django.utils import timezone
+from django.views.generic import (
+    ListView, DetailView, CreateView, UpdateView, DeleteView, TemplateView
+)
 
 from .forms import MailingForm
 from .models import Client, Message, Mailing
 from .services import send_mailing
+
+
+# --- Главная страница ---
+class HomeView(TemplateView):
+    template_name = 'mailing/home.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        now = timezone.now()
+
+        # Актуализируем статусы всех рассылок
+        all_mailings = Mailing.objects.all()
+        for mailing in all_mailings:
+            mailing.update_status()
+
+        # Общее количество созданных рассылок
+        context['total_mailings'] = all_mailings.count()
+
+        # Количество активных рассылок (текущее время между start_time и end_time + статус 'Запущена')
+        context['active_mailings'] = Mailing.objects.filter(
+            start_time__lte=now,
+            end_time__gte=now,
+            status=Mailing.STATUS_STARTED,
+        ).count()
+
+        # Количество уникальных получателей
+        context['unique_clients'] = Client.objects.count()
+
+        return context
 
 
 # --- CRUD для Клиентов ---
