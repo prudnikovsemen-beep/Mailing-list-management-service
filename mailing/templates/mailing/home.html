@@ -1,5 +1,6 @@
 <!-- mailing\templates\mailing\home.html -->
 {% extends 'mailing/base.html' %}
+{% load cache %}
 
 {% block title %}Главная — Сервис рассылок{% endblock %}
 
@@ -11,6 +12,7 @@
     </p>
 </div>
 
+{% cache 60 home_cards %}
 <div class="row g-4">
     <div class="col-md-4">
         <div class="card text-center h-100 border-primary">
@@ -42,6 +44,7 @@
         </div>
     </div>
 </div>
+{% endcache %}
 
 {% if user.is_authenticated %}
 <hr class="my-5">

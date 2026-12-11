@@ -4,14 +4,13 @@ from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
-from django.utils import timezone
 from django.views.generic import (
     ListView, DetailView, CreateView, UpdateView, DeleteView, TemplateView
 )
 
 from .forms import MailingForm
 from .models import Client, Message, Mailing, MailingAttempt
-from .services import send_mailing
+from .services import send_mailing, get_home_statistics
 
 
 class OwnerFilterMixin:
@@ -37,26 +36,9 @@ class HomeView(TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        now = timezone.now()
 
-        # Актуализируем статусы всех рассылок
-        all_mailings = Mailing.objects.all()
-        for mailing in all_mailings:
-            mailing.update_status()
-
-        # Общее количество созданных рассылок
-        context['total_mailings'] = all_mailings.count()
-
-        # Количество активных рассылок
-        context['active_mailings'] = Mailing.objects.filter(
-            start_time__lte=now,
-            end_time__gte=now,
-            status=Mailing.STATUS_STARTED,
-            is_active=True,
-        ).count()
-
-        # Количество уникальных получателей
-        context['unique_clients'] = Client.objects.count()
+        # Получаем общую статистику из Redis-кеша (Пункт 10)
+        context.update(get_home_statistics())
 
         # Статистика по попыткам текущего пользователя (Пункт 8)
         user = self.request.user

@@ -3,9 +3,10 @@
 чтобы её можно было вызывать и по кнопке на сайте, и из консольной команды (management command)."""
 
 from django.conf import settings
+from django.core.cache import cache
 from django.core.mail import send_mail
 from django.utils import timezone
-from .models import MailingAttempt
+from .models import Mailing, MailingAttempt, Client
 
 
 def send_mailing(mailing):
@@ -49,3 +50,29 @@ def send_mailing(mailing):
             error_count += 1
 
     return True, f'Рассылка выполнена. Успешно: {success_count}, с ошибкой: {error_count}.'
+
+
+def get_home_statistics():
+    """Возвращает статистику для главной страницы с кешированием в Redis."""
+    cache_key = 'home_statistics'
+    stats = cache.get(cache_key)
+
+    if stats is None:
+        now = timezone.now()
+        all_mailings = Mailing.objects.all()
+        for mailing in all_mailings:
+            mailing.update_status()
+
+        stats = {
+            'total_mailings': all_mailings.count(),
+            'active_mailings': Mailing.objects.filter(
+                start_time__lte=now,
+                end_time__gte=now,
+                status=Mailing.STATUS_STARTED,
+                is_active=True,
+            ).count(),
+            'unique_clients': Client.objects.count(),
+        }
+        cache.set(cache_key, stats, 60)
+
+    return stats
