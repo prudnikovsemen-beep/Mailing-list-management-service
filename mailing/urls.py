@@ -5,7 +5,7 @@ from mailing.views import (
     ClientListView, ClientDetailView, ClientCreateView, ClientUpdateView, ClientDeleteView,
     MessageListView, MessageDetailView, MessageCreateView, MessageUpdateView, MessageDeleteView,
     MailingListView, MailingDetailView, MailingCreateView, MailingUpdateView, MailingDeleteView,
-    run_mailing_view,
+    run_mailing_view, disable_mailing_view,
 )
 
 app_name = 'mailing'
@@ -35,4 +35,5 @@ urlpatterns = [
     path('mailings/<int:pk>/update/', MailingUpdateView.as_view(), name='mailing_update'),
     path('mailings/<int:pk>/delete/', MailingDeleteView.as_view(), name='mailing_delete'),
     path('mailings/<int:pk>/run/', run_mailing_view, name='mailing_run'),
+    path('mailings/<int:pk>/disable/', disable_mailing_view, name='mailing_disable'),
 ]
