@@ -5,7 +5,7 @@
 ## Стек технологий
 
 • Python 3.12+ / Django
-• База данных: SQLite
+• База данных: PostgreSQL
 • Кеширование: Redis
 • Интерфейс: HTML5, Bootstrap 5
 
@@ -23,9 +23,11 @@ pip install -r requirements.txt
 Используйте код с осторожностью.
 3. Настройте переменные окружения:
 Скопируйте .env.example в .env и заполните значения при необходимости:env
-SECRET_KEY=your-secret-key
-EMAIL_HOST_USER=noreply@mailservice.ru
-CACHE_ENABLED=True
+DB_NAME=mailing_db
+DB_USER=postgres
+DB_PASSWORD=your_password
+DB_HOST=127.0.0.1
+DB_PORT=5432
 REDIS_URL=redis://127.0.0.1:6379/1
 Используйте код с осторожностью.
 4. Убедитесь, что запущен сервер Redis (по умолчанию на 127.0.0.1:6379).
