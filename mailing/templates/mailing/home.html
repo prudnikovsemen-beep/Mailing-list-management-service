@@ -1,0 +1,84 @@
+<!-- mailing\templates\mailing\home.html -->
+{% extends 'mailing/base.html' %}
+{% load cache %}
+
+{% block title %}Главная — Сервис рассылок{% endblock %}
+
+{% block content %}
+<div class="p-4 mb-4 bg-white rounded-3 border">
+    <h1 class="display-6 fw-bold">Сервис управления рассылками</h1>
+    <p class="col-md-8 fs-5 text-muted">
+        Добро пожаловать! Здесь отображается актуальная статистика по вашим рассылкам и базе получателей.
+    </p>
+</div>
+
+{% cache 60 home_cards %}
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card text-center h-100 border-primary">
+            <div class="card-body">
+                <h5 class="card-title text-muted">Всего рассылок</h5>
+                <p class="display-4 fw-bold text-primary my-3">{{ total_mailings }}</p>
+                <a href="{% url 'mailing:mailing_list' %}" class="btn btn-outline-primary btn-sm">Перейти к рассылкам</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card text-center h-100 border-success">
+            <div class="card-body">
+                <h5 class="card-title text-muted">Активных рассылок</h5>
+                <p class="display-4 fw-bold text-success my-3">{{ active_mailings }}</p>
+                <span class="text-muted small">Статус «Запущена» прямо сейчас</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card text-center h-100 border-dark">
+            <div class="card-body">
+                <h5 class="card-title text-muted">Уникальных получателей</h5>
+                <p class="display-4 fw-bold text-dark my-3">{{ unique_clients }}</p>
+                <a href="{% url 'mailing:client_list' %}" class="btn btn-outline-dark btn-sm">База клиентов</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endcache %}
+
+{% if user.is_authenticated %}
+<hr class="my-5">
+<h3 class="mb-4">Ваша личная статистика отправок</h3>
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card text-center h-100 border-success">
+            <div class="card-body">
+                <h5 class="card-title text-muted">Успешных попыток</h5>
+                <p class="display-4 fw-bold text-success my-3">{{ user_success_attempts|default:0 }}</p>
+                <span class="text-muted small">Завершённые без ошибок отправки</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card text-center h-100 border-danger">
+            <div class="card-body">
+                <h5 class="card-title text-muted">Неуспешных попыток</h5>
+                <p class="display-4 fw-bold text-danger my-3">{{ user_failed_attempts|default:0 }}</p>
+                <span class="text-muted small">Попытки с ошибкой сервера</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card text-center h-100 border-info">
+            <div class="card-body">
+                <h5 class="card-title text-muted">Отправлено сообщений</h5>
+                <p class="display-4 fw-bold text-info my-3">{{ user_sent_messages|default:0 }}</p>
+                <span class="text-muted small">Всего доставлено писем получателям</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
